@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Fetcher — Free Stock Images for Any Project</title>
+    <meta name="description" content="Fetch relevant, high-quality, free-to-use images from the web. Context-aware search from Unsplash, Pexels, and Pixabay. Works with any AI coding tool.">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --border: #1e1e2e;
+            --text: #e4e4ef;
+            --text-dim: #8888a0;
+            --accent: #22d3ee;
+            --accent-alt: #a78bfa;
+            --gradient: linear-gradient(135deg, #22d3ee, #a78bfa);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            position: relative;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(34,211,238,0.06) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .container { max-width: 900px; width: 100%; position: relative; z-index: 1; }
+
+        /* Hero */
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            background: rgba(34,211,238,0.1);
+            border: 1px solid rgba(34,211,238,0.2);
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 .gradient { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+        .hero-sub {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+        }
+
+        .cta-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .cta-primary {
+            background: var(--gradient);
+            color: #0a0a0f;
+        }
+
+        .cta-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34,211,238,0.3); }
+
+        .cta-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .cta-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .stat-num {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label { font-size: 0.85rem; color: var(--text-dim); margin-top: 0.25rem; }
+
+        /* Section headings */
+        h2 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .section-sub {
+            color: var(--text-dim);
+            text-align: center;
+            max-width: 550px;
+            margin: 0 auto 3rem;
+        }
+
+        /* Workflow */
+        .workflow {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .workflow-step:hover { border-color: rgba(34,211,238,0.3); transform: translateX(4px); }
+
+        .step-num {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--gradient);
+            color: #0a0a0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .step-title { font-weight: 600; margin-bottom: 0.25rem; }
+        .step-desc { font-size: 0.9rem; color: var(--text-dim); }
+
+        /* Features grid */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .feature {
+            padding: 1.5rem;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover { border-color: rgba(167,139,250,0.3); transform: translateY(-3px); }
+
+        .feature-icon {
+            font-size: 1.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-title { font-weight: 600; margin-bottom: 0.35rem; }
+        .feature-desc { font-size: 0.85rem; color: var(--text-dim); }
+
+        /* Terminal */
+        .terminal {
+            background: #0d0d14;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .terminal-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.75rem 1rem;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-red { background: #ff5f57; }
+        .dot-yellow { background: #febc2e; }
+        .dot-green { background: #28c840; }
+
+        .terminal-body {
+            padding: 1.25rem;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            color: var(--text-dim);
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .t-cyan { color: var(--accent); }
+        .t-purple { color: var(--accent-alt); }
+        .t-green { color: #4ade80; }
+        .t-dim { color: #555570; }
+
+        /* Footer */
+        .footer-links { display: flex; gap: 1.5rem; justify-content: center; margin-top: 2rem; }
+
+        .footer-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .footer-link:hover { color: var(--accent); }
+
+        /* Animations */
+        .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+        .reveal.visible { opacity: 1; transform: none; }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+
+        /* Ambient */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .orb-1 { width: 300px; height: 300px; background: rgba(34,211,238,0.12); top: 10%; left: 5%; animation: float 20s infinite ease-in-out; }
+        .orb-2 { width: 250px; height: 250px; background: rgba(167,139,250,0.1); bottom: 20%; right: 10%; animation: float 25s infinite ease-in-out reverse; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(30px, -20px); }
+            66% { transform: translate(-20px, 15px); }
+        }
+
+        @media (max-width: 600px) {
+            .slide { padding: 3rem 1.25rem; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Hero -->
+    <section class="slide">
+        <div class="container">
+            <div class="hero-badge reveal">Zero Config Required</div>
+            <h1 class="reveal reveal-delay-1">Find the <span class="gradient">perfect image</span> without leaving your editor</h1>
+            <p class="hero-sub reveal reveal-delay-2">Context-aware image search from Unsplash, Pexels, and Pixabay. Free to use, high quality, legally safe. Works with any AI coding tool.</p>
+            <div class="cta-row reveal reveal-delay-3">
+                <a href="https://github.com/sacredvoid/image-fetcher" class="cta cta-primary">View on GitHub</a>
+                <a href="https://github.com/sacredvoid/image-fetcher#installation" class="cta cta-secondary">Install Now</a>
+            </div>
+            <div class="stats">
+                <div class="stat reveal"><div class="stat-num" data-count="3">0</div><div class="stat-label">Image Sources</div></div>
+                <div class="stat reveal reveal-delay-1"><div class="stat-num" data-count="5">0</div><div class="stat-label">Curated Picks</div></div>
+                <div class="stat reveal reveal-delay-2"><div class="stat-num" data-count="10">0</div><div class="stat-label">+ AI Tools Supported</div></div>
+                <div class="stat reveal reveal-delay-3"><div class="stat-num" data-count="0">0</div><div class="stat-label">API Keys Required</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow -->
+    <section class="slide">
+        <div class="container">
+            <h2 class="reveal">How It <span class="gradient">Works</span></h2>
+            <p class="section-sub reveal">From project context to downloaded images in 5 guided steps.</p>
+            <div class="workflow">
+                <div class="workflow-step reveal">
+                    <div class="step-num">1</div>
+                    <div><div class="step-title">Context Detection</div><div class="step-desc">Scans your README, package.json, CSS, and existing assets to understand your project. Or just tell it what you need.</div></div>
+                </div>
+                <div class="workflow-step reveal reveal-delay-1">
+                    <div class="step-num">2</div>
+                    <div><div class="step-title">Smart Search</div><div class="step-desc">Generates relevant queries and searches Unsplash, Pexels, or Pixabay. Uses API keys if available, WebSearch fallback if not.</div></div>
+                </div>
+                <div class="workflow-step reveal reveal-delay-1">
+                    <div class="step-num">3</div>
+                    <div><div class="step-title">Curate & Present</div><div class="step-desc">Shows 5 candidates with descriptions, dimensions, source, and photographer. You pick which ones to keep.</div></div>
+                </div>
+                <div class="workflow-step reveal reveal-delay-2">
+                    <div class="step-num">4</div>
+                    <div><div class="step-title">Download & Save</div><div class="step-desc">Downloads selected images with descriptive filenames to ./assets/images/. Validates every file.</div></div>
+                </div>
+                <div class="workflow-step reveal reveal-delay-3">
+                    <div class="step-num">5</div>
+                    <div><div class="step-title">Summary</div><div class="step-desc">Prints file paths, sizes, dimensions, source links, photographer credits, and license info.</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="slide">
+        <div class="container">
+            <h2 class="reveal">Key <span class="gradient">Features</span></h2>
+            <p class="section-sub reveal">Everything you need to find the right images, fast.</p>
+            <div class="features">
+                <div class="feature reveal">
+                    <div class="feature-icon">🔍</div>
+                    <div class="feature-title">Context-Aware</div>
+                    <div class="feature-desc">Scans your project files to generate relevant search queries automatically.</div>
+                </div>
+                <div class="feature reveal reveal-delay-1">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">Zero Config</div>
+                    <div class="feature-desc">Works out of the box with WebSearch. Optional API keys for better results.</div>
+                </div>
+                <div class="feature reveal reveal-delay-1">
+                    <div class="feature-icon">🎨</div>
+                    <div class="feature-title">3 Premium Sources</div>
+                    <div class="feature-desc">Unsplash, Pexels, and Pixabay — the best free stock photo platforms.</div>
+                </div>
+                <div class="feature reveal reveal-delay-2">
+                    <div class="feature-icon">📋</div>
+                    <div class="feature-title">Curated Selection</div>
+                    <div class="feature-desc">Presents 5 candidates with details. You choose which to keep.</div>
+                </div>
+                <div class="feature reveal reveal-delay-2">
+                    <div class="feature-icon">📁</div>
+                    <div class="feature-title">Clean Filenames</div>
+                    <div class="feature-desc">Descriptive, hyphenated names instead of random hashes. Organized in assets/images/.</div>
+                </div>
+                <div class="feature reveal reveal-delay-3">
+                    <div class="feature-icon">⚖️</div>
+                    <div class="feature-title">License Safe</div>
+                    <div class="feature-desc">All sources are free for commercial use. License info included in every summary.</div>
+                </div>
+                <div class="feature reveal reveal-delay-3">
+                    <div class="feature-icon">🔄</div>
+                    <div class="feature-title">Tiered Fallback</div>
+                    <div class="feature-desc">API → API → API → WebSearch. Always finds images even if a source is down.</div>
+                </div>
+                <div class="feature reveal">
+                    <div class="feature-icon">🛠️</div>
+                    <div class="feature-title">10+ AI Tools</div>
+                    <div class="feature-desc">Claude Code, Cursor, Windsurf, Copilot, Cline, Continue, Aider, Zed, and more.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Output -->
+    <section class="slide">
+        <div class="container">
+            <h2 class="reveal">What You <span class="gradient">Get</span></h2>
+            <p class="section-sub reveal">High-resolution images with full attribution, organized in your project.</p>
+            <div class="terminal reveal reveal-delay-1">
+                <div class="terminal-bar">
+                    <div class="terminal-dot dot-red"></div>
+                    <div class="terminal-dot dot-yellow"></div>
+                    <div class="terminal-dot dot-green"></div>
+                </div>
+                <div class="terminal-body"><span class="t-cyan">Downloaded 5 images to ./assets/images/:</span>
+
+  <span class="t-green">1.</span> cozy-cafe-warm-lighting-01.jpg   <span class="t-dim">(1920x1280, 286 KB)</span>
+     <span class="t-purple">Source:</span> pexels.com/photo/417074 <span class="t-dim">| James Wheeler</span>
+  <span class="t-green">2.</span> mountain-lake-reflection-02.jpg  <span class="t-dim">(1920x1280, 406 KB)</span>
+     <span class="t-purple">Source:</span> pexels.com/photo/1525041 <span class="t-dim">| Francesco Ungaro</span>
+  <span class="t-green">3.</span> minimalist-interior-03.jpg       <span class="t-dim">(2000x1333, 447 KB)</span>
+     <span class="t-purple">Source:</span> pexels.com/photo/1526713 <span class="t-dim">| Francesco Ungaro</span>
+  <span class="t-green">4.</span> sunset-golden-hour-04.jpg        <span class="t-dim">(1920x1241, 494 KB)</span>
+     <span class="t-purple">Source:</span> unsplash.com/photos/abc123 <span class="t-dim">| Maria Garcia</span>
+  <span class="t-green">5.</span> aerial-city-skyline-05.jpg       <span class="t-dim">(1920x1280, 138 KB)</span>
+     <span class="t-purple">Source:</span> unsplash.com/photos/def456 <span class="t-dim">| Sam Wilson</span>
+
+<span class="t-cyan">License:</span> Free to use (Unsplash/Pexels License)</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="slide" style="min-height: 60vh;">
+        <div class="container" style="text-align: center;">
+            <h2 class="reveal">Get <span class="gradient">Started</span></h2>
+            <p class="section-sub reveal">Install in seconds. No dependencies. No API keys required.</p>
+            <div class="cta-row reveal reveal-delay-1" style="justify-content: center;">
+                <a href="https://github.com/sacredvoid/image-fetcher" class="cta cta-primary">View on GitHub</a>
+                <a href="https://github.com/sacredvoid/image-fetcher#installation" class="cta cta-secondary">Installation Guide</a>
+            </div>
+            <div class="footer-links reveal reveal-delay-2">
+                <a href="https://github.com/sacredvoid/image-fetcher/issues" class="footer-link">Report Issue</a>
+                <a href="https://github.com/sacredvoid" class="footer-link">@sacredvoid</a>
+                <a href="https://github.com/sacredvoid/image-fetcher/blob/main/LICENSE" class="footer-link">MIT License</a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Reveal on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Count-up animation
+        const countObserver = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (!e.isIntersecting) return;
+                const el = e.target;
+                const target = parseInt(el.dataset.count);
+                const duration = 1200;
+                const start = performance.now();
+                const animate = (now) => {
+                    const progress = Math.min((now - start) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = Math.round(target * eased);
+                    if (progress < 1) requestAnimationFrame(animate);
+                };
+                requestAnimationFrame(animate);
+                countObserver.unobserve(el);
+            });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('.stat-num').forEach(el => countObserver.observe(el));
+    </script>
+</body>
+</html>

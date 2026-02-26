@@ -1,0 +1,13 @@
+{
+  "name": "image-fetcher",
+  "description": "Fetch relevant, high-quality, free-to-use images from the web for any project context. Scans your directory for context or takes a description, searches Unsplash/Pexels/Pixabay (API or zero-config WebSearch fallback), presents curated picks, and downloads to your project.",
+  "version": "1.0.0",
+  "author": {
+    "name": "sacredvoid",
+    "email": "sacredvoid@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/sacredvoid/image-fetcher",
+  "repository": "https://github.com/sacredvoid/image-fetcher",
+  "license": "MIT",
+  "keywords": ["images", "stock-photos", "unsplash", "pexels", "pixabay", "free-images", "web-search", "assets", "download"]
+}
